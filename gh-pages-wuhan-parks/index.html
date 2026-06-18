@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🌳 武汉口袋公园 · 图鉴</title>
+    <!-- SEO 元数据 -->
+    <meta name="description" content="武汉口袋公园图鉴，收录40余座公园，真实影像、邻里评分、周边玩法。大学生团队打造，便利居民社交。">
+    <meta name="keywords" content="武汉口袋公园, 公园图鉴, 滨江天街, 武昌湾, 森林溯溪, 公园评分">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #f4faf3;
+            min-height: 100vh;
+            padding: 20px 20px 40px;
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e1f0e1; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #7ca07c; border-radius: 8px; }
+
+        /* 导航栏 */
+        .nav-bar {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 60px;
+            box-shadow: 0 10px 25px rgba(0,30,0,0.1);
+            flex-wrap: wrap;
+        }
+        .nav-item {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #1d421d;
+            cursor: pointer;
+            padding: 5px 0;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .nav-item.active {
+            border-bottom-color: #e67e22;
+            color: #2d5a2c;
+        }
+        .nav-item:hover { color: #2d5a2c; }
+
+        /* 页面容器 */
+        .page { display: none; }
+        .page.active-page { display: block; }
+
+        /* 头部 */
+        .header {
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e4b1e, #3a6e3a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header h1 span {
+            background: #e67e22;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 6px 18px;
+            border-radius: 60px;
+            -webkit-text-fill-color: white;
+        }
+        .subhead {
+            color: #3a5e3a;
+            font-size: 1.1rem;
+            margin-top: 8px;
+            border-left: 4px solid #f5b041;
+            padding-left: 18px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 0 40px 40px 0;
+            width: fit-content;
+            padding: 12px 28px;
+            box-shadow: 0 8px 20px rgba(0, 20, 0, 0.05);
+        }
+
+        /* 位置推荐条 (定位修复) */
+        .location-bar {
+            background: rgba(35, 75, 35, 0.85);
+            backdrop-filter: blur(12px);
+            color: white;
+            border-radius: 40px;
+            padding: 20px 25px;
+            margin: 25px 0 20px;
+            box-shadow: 0 20px 30px -8px rgba(30,70,30,0.3);
+        }
+        .location-title { font-size: 1.2rem; margin-bottom: 15px; display: flex; gap: 10px; align-items: center; }
+        .nearby-list { display: flex; flex-direction: column; gap: 10px; }
+        .nearby-item {
+            background: rgba(255,255,255,0.12);
+            border-radius: 30px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.25s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nearby-item:hover { background: rgba(255,255,255,0.25); transform: translateX(8px); }
+
+        /* 搜索条 */
+        .search-section { display: flex; gap: 12px; margin: 25px 0; }
+        .search-box {
+            flex: 1;
+            display: flex;
+            background: white;
+            border-radius: 60px;
+            box-shadow: 0 12px 28px -10px rgba(0,30,0,0.15);
+            border: 1px solid rgba(150,190,150,0.5);
+        }
+        .search-box input {
+            flex: 1;
+            padding: 18px 25px;
+            border: none;
+            background: transparent;
+            border-radius: 60px 0 0 60px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .search-box button {
+            background: transparent;
+            border: none;
+            color: #2d5a2c;
+            font-size: 1.4rem;
+            padding: 0 25px 0 10px;
+            cursor: pointer;
+        }
+
+        /* 热度排序条 */
+        .hot-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0 20px;
+        }
+        .hot-badge {
+            background: #e67e22;
+            color: white;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+        }
+        .sort-toggle {
+            background: white;
+            border: 1px solid #c6ddc6;
+            padding: 10px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+
+        /* 标签区 */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0 15px;
+            font-weight: 600;
+            color: #1b4c1b;
+        }
+        .toggle-tags-btn {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(5px);
+            padding: 8px 22px;
+            border-radius: 50px;
+            border: 1px solid #bddabd;
+            cursor: pointer;
+        }
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s;
+        }
+        .filter-tags.expanded { max-height: 600px; }
+        .tag-filter-btn, .district-btn {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(5px);
+            border: 1px solid #c6ddc6;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #1d3e1d;
+            cursor: pointer;
+        }
+        .tag-filter-btn.active, .district-btn.active {
+            background: #2d5a2c;
+            color: white;
+            border-color: #1e421e;
+        }
+        .district-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+
+        /* 公园卡片网格 */
+        .park-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 28px;
+            margin-top: 30px;
+        }
+        .park-card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 42px;
+            box-shadow: 0 20px 40px -12px rgba(30,70,30,0.25);
+            border: 1px solid rgba(210,235,210,0.7);
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.35s;
+            display: flex;
+            flex-direction: column;
+        }
+        .park-card:hover { transform: translateY(-8px); box-shadow: 0 30px 50px -10px #2d5a2c; }
+        .image-wrapper { aspect-ratio: 16/10; overflow: hidden; }
+        .park-image { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+        .park-card:hover .park-image { transform: scale(1.05); }
+        .card-content { padding: 20px 20px 10px; flex: 1; }
+        .park-name { font-size: 1.6rem; font-weight: 650; color: #1a3a1a; }
+        .park-district {
+            background: #e7f3e7; padding: 4px 16px; border-radius: 40px; font-size: 0.8rem;
+            font-weight: 600; color: #2d5a2c; display: inline-block; margin: 8px 0;
+        }
+        .rating-row {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0;
+        }
+        .stars-container { color: #f5b041; font-size: 1rem; letter-spacing: 2px; }
+        .avg-rating { font-weight: 600; color: #2d5a2c; }
+        .review-count {
+            background: #f0f9f0; padding: 4px 12px; border-radius: 40px; font-size: 0.8rem;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .tag {
+            background: #ecf9ec; color: #1e5e1e; font-size: 0.7rem; padding: 4px 12px;
+            border-radius: 30px; border: 1px solid #c0e0c0;
+        }
+        .desc-short {
+            color: #2c472c; line-height: 1.5; font-size: 0.9rem;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; margin: 10px 0 15px;
+        }
+        .map-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #2d5a2c; color: white; text-decoration: none; padding: 14px;
+            border-radius: 40px; font-weight: 500; margin: 0 20px 20px 20px; border: none;
+            cursor: pointer;
+        }
+        .map-btn:hover { background: #1b421b; }
+
+        /* 模态框 (详情) */
+        .modal {
+            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,20,0,0.7); backdrop-filter: blur(18px); z-index:2000;
+            overflow-y: auto; padding:20px;
+        }
+        .modal-content {
+            background: rgba(255,255,255,0.92); backdrop-filter: blur(30px);
+            max-width:850px; margin:30px auto; border-radius:70px; overflow:hidden;
+        }
+        .modal-image { width:100%; height:320px; object-fit:cover; }
+        .modal-body { padding:35px; }
+        .modal-name { font-size:2.5rem; font-weight:650; color:#1a3b1a; }
+        .modal-tags { display:flex; flex-wrap:wrap; gap:10px; margin:15px 0; }
+        .rating-panel { background:#f0faf0; border-radius:40px; padding:20px; margin:20px 0; }
+        .big-stars { font-size:2rem; color:#f39c12; }
+        .star-selector { font-size:2rem; color:#f39c12; cursor:pointer; letter-spacing:5px; }
+        .nearby-attractions {
+            background:#ffffffcc; border-radius:40px; padding:25px; margin:30px 0;
+            border:1px dashed #9ac79a;
+        }
+        .attraction-item { display:flex; gap:15px; padding:12px 0; border-bottom:1px solid #d0ead0; }
+        .modal-comments { margin-top:40px; }
+        .modal-comment-list { max-height:250px; overflow-y:auto; margin-bottom:20px; }
+        .modal-comment-item { background:white; border-radius:25px; padding:15px; margin-bottom:10px; }
+
+        /* 第二个页面：关于/联系我们/反馈/打赏 */
+        .about-page {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 60px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,30,0,0.2);
+        }
+        .about-page h2 {
+            font-size: 2rem;
+            color: #1d421d;
+            border-left: 6px solid #e67e22;
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+        .about-section {
+            margin-bottom: 40px;
+        }
+        .about-section p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #2b532b;
+        }
+        .contact-info {
+            background: #ecf9ec;
+            border-radius: 40px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #b7dcb7;
+        }
+        .contact-item i {
+            width: 30px;
+            color: #2d5a2c;
+            font-size: 1.5rem;
+        }
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .feedback-form input, .feedback-form textarea {
+            padding: 18px 25px;
+            border: 2px solid #c6ddc6;
+            border-radius: 60px;
+            font-size: 1rem;
+            background: white;
+        }
+        .feedback-form textarea { min-height: 120px; border-radius: 30px; }
+        .feedback-form button {
+            background: #2d5a2c;
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+
+        /* 打赏区域 (新卡片样式) */
+        .donation-box {
+            background: #fff9ed;
+            border-radius: 50px;
+            padding: 30px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .qr-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 28px;
+            max-width: 700px;
+            width: 100%;
+            margin: 30px auto 0;
+        }
+        .qr-card {
+            flex: 0 1 280px;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 24px 20px 22px;
+            box-shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .qr-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.25);
+        }
+        .card-wechat {
+            background: linear-gradient(145deg, #ffffff, #f0faf4);
+            border-top: 4px solid #07c160;
+        }
+        .card-alipay {
+            background: linear-gradient(145deg, #ffffff, #f0f7ff);
+            border-top: 4px solid #1677ff;
+        }
+        .card-header { width: 100%; margin-bottom: 14px; }
+        .wechat-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #07c160;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .wechat-title span {
+            background: #07c160;
+            color: white;
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 400;
+        }
+        .alipay-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .zhi-badge {
+            background: #1677ff;
+            color: white;
+            width: 38px;
+            height: 38px;
+            font-size: 1.8rem;
+            font-weight: 500;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            box-shadow: 0 4px 8px rgba(22, 119, 255, 0.3);
+        }
+        .alipay-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1677ff;
+            letter-spacing: 2px;
+        }
+        .sub-recommend {
+            font-size: 1rem;
+            color: #3c3c3c;
+            background: rgba(22, 119, 255, 0.08);
+            padding: 6px 12px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 8px 0 4px;
+            font-weight: 500;
+        }
+        .recommend-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #2c3e50;
+            background: rgba(0,0,0,0.02);
+            padding: 6px 10px;
+            border-radius: 30px;
+            margin: 8px 0 4px;
+        }
+        .qr-image {
+            width: 100%;
+            margin: 14px 0 12px;
+            border-radius: 20px;
+            background: #fafafa;
+            padding: 8px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .qr-image img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1/1;
+            object-fit: contain;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .payee-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            background: #f1f5f9;
+            padding: 6px 18px;
+            border-radius: 50px;
+            margin: 4px 0 8px;
+            letter-spacing: 0.5px;
+            border: 1px dashed #cbd5e1;
+        }
+        .payment-footer {
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 40px;
+            width: fit-content;
+            margin: 8px auto 0;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+        }
+        .footer-wechat {
+            background: #e8f5e9;
+            color: #07c160;
+            border-color: #b9f6ca;
+            font-weight: 600;
+        }
+        .footer-alipay {
+            background: #e6f0ff;
+            color: #1677ff;
+            border-color: #a5c9ff;
+            font-weight: 600;
+        }
+        .light-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #07c160;
+            border-radius: 50%;
+            margin: 0 4px;
+        }
+        .alipay-dot { background: #1677ff; }
+
+        .footer-note { text-align: center; color: #6f9a6f; margin-top: 50px; }
+
+        /* 工具 */
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="nav-bar">
+        <div class="nav-item active" data-page="home">🏠 公园图鉴</div>
+        <div class="nav-item" data-page="about">📖 关于我们</div>
+        <div class="nav-item" data-page="contact">📞 联系&反馈</div>
+    </div>
+
+    <!-- 首页 -->
+    <div id="home-page" class="page active-page">
+        <div class="header">
+            <h1>
+                <i class="fas fa-leaf" style="color: #2d5a2c;"></i> 武汉口袋公园
+                <span>图鉴</span>
+            </h1>
+            <div class="subhead">
+                收录四十余处 · 邻里评分 + 周边玩法
+            </div>
+        </div>
+
+        <!-- 定位条 (修复版) -->
+        <div class="location-bar" id="locationBar">
+            <div class="location-title"><i class="fas fa-location-dot"></i> <span id="locStatus">正在获取位置…</span></div>
+            <div id="nearbyList" class="nearby-list"><div style="opacity:0.7;">请求地理位置权限中……</div></div>
+        </div>
+
+        <!-- 搜索 -->
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜公园名、区域、特色…">
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+
+        <!-- 热度排序 -->
+        <div class="hot-bar">
+            <span class="hot-badge"><i class="fas fa-fire"></i> 街坊热度</span>
+            <span class="sort-toggle" id="sortToggle"><i class="fas fa-arrow-down-wide-short"></i> 按热度</span>
+        </div>
+
+        <!-- 标签筛选 -->
+        <div class="section-title">
+            <span><i class="fas fa-tags"></i> 公园气质</span>
+            <span class="toggle-tags-btn" id="toggleTagsBtn"><i class="fas fa-chevron-down"></i> 展开</span>
+        </div>
+        <div class="filter-tags" id="tagFilters"></div>
+
+        <!-- 区域筛选 -->
+        <div class="section-title"><span><i class="fas fa-map-pin"></i> 所在区域</span></div>
+        <div class="district-bar" id="districtFilters"></div>
+
+        <!-- 公园网格 -->
+        <div class="park-grid" id="parkGrid">
+            <!-- 骨架屏由js填充 -->
+        </div>
+    </div>
+
+    <!-- 关于页面 (第二个页面) -->
+    <div id="about-page" class="page">
+        <div class="about-page">
+            <h2><i class="fas fa-seedling" style="color:#e67e22;"></i> 关于我们</h2>
+            <div class="about-section">
+                <p>我们是武汉在校大学生团队，因为热爱这座城市，希望让更多人发现藏匿于街角的口袋公园。这个图鉴收录了武汉三镇四十余座口袋公园，每处都经过实地走访或文献核实。</p>
+                <p style="margin-top:20px;">项目初衷是便利居民社交、亲子遛娃、Citywalk打卡，也为社区微更新提供一份公众视角的记录。未来我们会持续补充数据，欢迎你使用评分和评论功能，分享你与公园的故事。</p>
+            </div>
+            
+            <!-- 打赏区域 (已替换为精美双二维码卡片) -->
+            <div class="donation-box">
+                <h3><i class="fas fa-heart" style="color:#e67e22;"></i> 支持我们</h3>
+                <p>如果这个图鉴对你有所帮助，可以请我们喝杯咖啡～</p>
+                <div class="qr-container">
+                    <!-- 微信支付卡片 -->
+                    <div class="qr-card card-wechat">
+                        <div class="card-header">
+                            <div class="wechat-title">
+                                微信支付 <span>推荐</span>
+                            </div>
+                            <div class="recommend-text" style="color: #07c160; background: #e0f2e5;">
+                                💬 推荐使用微信支付
+                            </div>
+                        </div>
+                        <div class="qr-image">
+                            <img src="wechat.jpg" 
+                                 alt="微信支付二维码 - 左蓝（**艺）"
+                                 title="微信支付二维码 · 左蓝（**艺）"
+                                 onerror="this.style.opacity='0.7'; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23f0f0f0%22%2F%3E%3Ctext%20x%3D%2220%22%20y%3D%22115%22%20font-family%3D%22system-ui%2C%20sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%23666%22%3E%E5%BE%AE%E4%BF%A1%E6%94%B6%E6%AC%BE%E7%A0%81%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22145%22%20font-family%3D%22system-ui%2C%20sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23999%22%3E%E5%B7%A6%E8%93%9D%20%28%2A%2A%E8%89%BA%29%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                        </div>
+                        <div class="payee-name">
+                            👤 左蓝（**艺）
+                        </div>
+                        <div class="payment-footer footer-wechat">
+                            <span class="light-dot"></span> 微信支付 <span class="light-dot"></span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">
+                            * 扫一扫向「左蓝」付款
+                        </div>
+                    </div>
+
+                    <!-- 支付宝卡片 -->
+                    <div class="qr-card card-alipay">
+                        <div class="card-header">
+                            <div class="alipay-brand">
+                                <span class="zhi-badge">支</span>
+                                <span class="alipay-name">支付宝</span>
+                            </div>
+                            <div class="sub-recommend">
+                                ⭐ 推荐使用支付宝
+                            </div>
+                        </div>
+                        <div class="qr-image">
+                            <img src="alipay.jpg" 
+                                 alt="支付宝二维码 - **艺"
+                                 title="支付宝收款码 · **艺"
+                                 onerror="this.style.opacity='0.7'; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23e8f0fe%22%2F%3E%3Ctext%20x%3D%2230%22%20y%3D%22115%22%20font-family%3D%22system-ui%2C%20sans-serif%22%20font-size%3D%2218%22%20fill%3D%22%231677ff%22%3E%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%B6%E6%AC%BE%3C%2Ftext%3E%3Ctext%20x%3D%2245%22%20y%3D%22145%22%20font-family%3D%22system-ui%2C%20sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%23333%22%3E%2A%2A%E8%89%BA%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                        </div>
+                        <div class="payee-name" style="background: #ecf3ff; color: #024d9e;">
+                            👤 **艺
+                        </div>
+                        <div class="payment-footer footer-alipay">
+                            <span class="light-dot alipay-dot"></span> 打开支付宝[扫一扫] <span class="light-dot alipay-dot"></span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">
+                            * 使用支付宝扫描向 **艺 付款
+                        </div>
+                    </div>
+                </div>
+                <!-- 原占位符下方的提示已删除 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 联系&反馈页面 (括号提示已删除) -->
+    <div id="contact-page" class="page">
+        <div class="about-page">
+            <h2><i class="fas fa-phone-alt" style="color:#e67e22;"></i> 联系我们</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>13886912176</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>2470783011@qq.com</span>
+                </div>
+            </div>
+
+            
+            <h3 style="margin-top:40px;color:#1d421d;"><i class="fas fa-heart" style="color:#e67e22;"></i> 支持我们</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:30px;margin-top:20px;justify-content:center;">
+                <div style="background:white;border-radius:12px;padding:15px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                    <div style="font-size:0.9rem;color:#1d421d;margin-bottom:8px;font-weight:500;">
+                        <i class="fab fa-weixin" style="color:#07c160;"></i> 微信赞赏
+                    </div>
+                    <img src="http://127.0.0.1:3100/wechat.jpg?v=1781758145177" alt="微信收款码" style="width:200px;height:200px;object-fit:contain;border-radius:8px;border:1px solid #e0e0e0;background:#fafafa;">
+                </div>
+                <div style="background:white;border-radius:12px;padding:15px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                    <div style="font-size:0.9rem;color:#1d421d;margin-bottom:8px;font-weight:500;">
+                        <i class="fab fa-alipay" style="color:#1677ff;"></i> 支付宝赞赏
+                    </div>
+                    <img src="http://127.0.0.1:3100/alipay.jpg?v=1781758145177" alt="支付宝收款码" style="width:200px;height:200px;object-fit:contain;border-radius:8px;border:1px solid #e0e0e0;background:#fafafa;">
+                </div>
+            </div>
+
+            <h3 style="margin-top:40px; color:#1d421d;">反馈建议</h3>
+            <div class="feedback-form">
+                <input type="text" id="feedbackName" placeholder="你的称呼 (选填)">
+                <textarea id="feedbackText" placeholder="写下你的想法、问题或建议……"></textarea>
+                <button id="submitFeedback">提交反馈 <i class="fas fa-paper-plane"></i></button>
+            </div>
+            <!-- 原括号提示已删除 -->
+        </div>
+    </div>
+
+    <!-- 详情模态框 (动态填充) -->
+    <div id="parkModal" class="modal"><div class="modal-content" id="modalContent"></div></div>
+
+    <div class="footer-note">—— 方寸之间，遇见江城的另一面 ——</div>
+
+    <script src="parks-data.js"></script>
+<script src="parks-app.js"></script>
+</script>
+</body>
+</html>
